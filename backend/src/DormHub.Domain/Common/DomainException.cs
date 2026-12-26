@@ -1,8 +1,8 @@
 namespace DormHub.Domain.Common;
 
-public enum ErrorKind { BadRequest, Forbidden, NotFound, Conflict, TooManyRequests }
+public enum ErrorKind { BadRequest, Forbidden, NotFound, Conflict, TooManyRequests, Unprocessable }
 
-public sealed class DomainException(string errorCode, string message, ErrorKind kind) : Exception(message)
+public class DomainException(string errorCode, string message, ErrorKind kind) : Exception(message)
 {
     public string ErrorCode { get; } = errorCode;
     public ErrorKind Kind { get; } = kind;
