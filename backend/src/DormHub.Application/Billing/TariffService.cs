@@ -1,3 +1,4 @@
+using MediatR;
 using DormHub.Application.Shared;
 using DormHub.Domain.Billing;
 
@@ -5,7 +6,7 @@ namespace DormHub.Application.Billing;
 
 public sealed record TariffTierInput(decimal FromUnit, decimal? ToUnit, decimal UnitPrice);
 
-public sealed record CreateTariffCommand(string UtilityType, DateOnly EffectiveFrom, IReadOnlyList<TariffTierInput> Tiers);
+public sealed record CreateTariffCommand(string UtilityType, DateOnly EffectiveFrom, IReadOnlyList<TariffTierInput> Tiers) : IRequest<TariffDto>;
 
 public sealed record TariffTierDto(int TierOrder, decimal FromUnit, decimal? ToUnit, decimal UnitPrice);
 
