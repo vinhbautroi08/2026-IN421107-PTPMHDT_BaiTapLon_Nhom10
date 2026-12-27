@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/DormHub.Application/DormHub.Application.csproj" />
     <Project Path="src/DormHub.Domain/DormHub.Domain.csproj" />
+    <Project Path="src/DormHub.Infrastructure/DormHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DormHub.Application.UnitTests/DormHub.Application.UnitTests.csproj" />
     <Project Path="tests/DormHub.Domain.UnitTests/DormHub.Domain.UnitTests.csproj" />
   </Folder>
 </Solution>

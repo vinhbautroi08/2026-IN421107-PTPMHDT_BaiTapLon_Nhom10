@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,6 +11,8 @@ public class Student : BaseEntity
 {
     private Student() { }
 
+    // Tài khoản đăng nhập của sinh viên (module QR cần để tra hợp đồng)
+    public Guid UserId { get; private set; }
     public string StudentCode { get; private set; } = default!;
     public string FullName { get; private set; } = default!;
     public GenderType Gender { get; private set; }
@@ -32,4 +34,6 @@ public class Student : BaseEntity
             Cccd = cccd
         };
     }
+
+    public void LinkUser(Guid userId) => UserId = userId;
 }
