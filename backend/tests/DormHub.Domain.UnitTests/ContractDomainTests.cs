@@ -41,4 +41,58 @@ public class ContractDomainTests
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void Renew_WhenNewEndDateNotAfterCurrent_ThrowsInvalidContractPeriodException()
+    {
+        var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
+
+        var act = () => contract.Renew(EndDate);
+
+        act.Should().Throw<InvalidContractPeriodException>();
+    }
+
+    [Fact]
+    public void Renew_WhenActiveAndLaterDate_UpdatesEndDate()
+    {
+        var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
+        var newEnd = new DateOnly(2027, 12, 31);
+
+        contract.Renew(newEnd);
+
+        contract.EndDate.Should().Be(newEnd);
+    }
+
+    [Fact]
+    public void Renew_WhenTerminated_ThrowsInvalidOperationException()
+    {
+        var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
+        contract.Terminate();
+
+        var act = () => contract.Renew(new DateOnly(2027, 12, 31));
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void MoveToRoom_WhenActive_UpdatesRoomId()
+    {
+        var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
+        var targetRoom = Guid.NewGuid();
+
+        contract.MoveToRoom(targetRoom);
+
+        contract.RoomId.Should().Be(targetRoom);
+    }
+
+    [Fact]
+    public void MoveToRoom_WhenTerminated_ThrowsInvalidOperationException()
+    {
+        var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
+        contract.Terminate();
+
+        var act = () => contract.MoveToRoom(Guid.NewGuid());
+
+        act.Should().Throw<InvalidOperationException>();
+    }
 }
