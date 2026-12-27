@@ -36,4 +36,11 @@ public class Student : BaseEntity
     }
 
     public void LinkUser(Guid userId) => UserId = userId;
+
+    public void Update(string fullName, string faculty, string phone)
+    {
+        FullName = fullName;
+        Faculty = faculty;
+        Phone = phone;
+    }
 }

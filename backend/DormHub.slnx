@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/DormHub.Api/DormHub.Api.csproj" />
     <Project Path="src/DormHub.Application/DormHub.Application.csproj" />
     <Project Path="src/DormHub.Domain/DormHub.Domain.csproj" />
     <Project Path="src/DormHub.Infrastructure/DormHub.Infrastructure.csproj" />

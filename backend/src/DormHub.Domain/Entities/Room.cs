@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -70,4 +70,16 @@ public class Room : BaseEntity
     }
 
     public void SetStatus(RoomStatus status) => Status = status;
+
+    public void Update(int maxCapacity, decimal monthlyRentFee)
+    {
+        // Không được giảm sức chứa xuống dưới số người đang ở
+        if (maxCapacity < CurrentOccupancy)
+            throw new RoomCapacityExceededException(RoomNumber, maxCapacity);
+
+        MaxCapacity = maxCapacity;
+        MonthlyRentFee = monthlyRentFee;
+        if (Status != RoomStatus.Maintenance)
+            Status = CurrentOccupancy == MaxCapacity ? RoomStatus.Full : RoomStatus.Available;
+    }
 }

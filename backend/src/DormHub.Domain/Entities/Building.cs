@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -32,4 +32,10 @@ public class Building : BaseEntity
     }
 
     public void ChangeCurfew(TimeOnly curfewTime) => CurfewTime = curfewTime;
+
+    public void Update(string name, TimeOnly curfewTime)
+    {
+        Name = name;
+        CurfewTime = curfewTime;
+    }
 }
