@@ -1,60 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace DormHub.Domain.Common;
 
-public abstract class DomainException : Exception
-{
-    protected DomainException(string errorCode, string message) : base(message)
-    {
-        ErrorCode = errorCode;
-    }
+public enum ErrorKind { BadRequest, Forbidden, NotFound, Conflict, TooManyRequests, Unprocessable }
 
-    public string ErrorCode { get; }
-}
-
-// BR-01
-public sealed class RoomCapacityExceededException : DomainException
+public class DomainException(string errorCode, string message, ErrorKind kind) : Exception(message)
 {
-    public RoomCapacityExceededException(string roomNumber, int maxCapacity)
-        : base("ROOM_CAPACITY_EXCEEDED",
-               $"Room {roomNumber} has reached its maximum capacity of {maxCapacity} students.")
-    {
-    }
-}
+    public string ErrorCode { get; } = errorCode;
+    public ErrorKind Kind { get; } = kind;
 
-// BR-04
-public sealed class RoomGenderMismatchException : DomainException
-{
-    public RoomGenderMismatchException()
-        : base("ROOM_GENDER_MISMATCH", "Student gender does not match the room's gender policy.")
-    {
-    }
-}
-
-// BR-02
-public sealed class StudentAlreadyHasActiveContractException : DomainException
-{
-    public StudentAlreadyHasActiveContractException()
-        : base("STUDENT_ALREADY_HAS_ACTIVE_CONTRACT", "Student already has an active contract.")
-    {
-    }
-}
-
-// BR-06
-public sealed class UnpaidBillsExistException : DomainException
-{
-    public UnpaidBillsExistException()
-        : base("UNPAID_BILLS_EXIST", "Cannot terminate the contract while unpaid bills exist.")
-    {
-    }
-}
-
-public sealed class InvalidContractPeriodException : DomainException
-{
-    public InvalidContractPeriodException()
-        : base("INVALID_CONTRACT_PERIOD", "End date must be after start date.")
-    {
-    }
+    public static DomainException QrExpiredOrRevoked(string detail) =>
+        new("QR_EXPIRED_OR_REVOKED", detail, ErrorKind.Forbidden);
+    public static DomainException QrInvalid() =>
+        new("QR_INVALID_SIGNATURE", "Mã QR không hợp lệ hoặc đã bị sửa đổi.", ErrorKind.Forbidden);
+    public static DomainException PassbackViolation() =>
+        new("QR_PASSBACK_VIOLATION", "Mã QR vừa được quét cùng hướng, vui lòng chờ đủ 60 giây.", ErrorKind.TooManyRequests);
 }

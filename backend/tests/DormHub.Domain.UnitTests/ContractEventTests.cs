@@ -53,7 +53,7 @@ public class ContractEventTests
         var contract = Contract.Create(Guid.NewGuid(), Guid.NewGuid(), StartDate, EndDate, 1_000_000m);
         contract.ClearDomainEvents();
 
-        contract.Terminate();
+        contract.Terminate(hasUnpaidBills: false);
 
         contract.DomainEvents.Should().ContainSingle()
                 .Which.Should().BeOfType<ContractTerminatedEvent>();

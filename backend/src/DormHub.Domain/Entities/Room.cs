@@ -44,12 +44,17 @@ public class Room : BaseEntity
         && CurrentOccupancy < MaxCapacity;
 
     // BR-01
-    public void IncrementOccupancy()
+    // BR-01, BR-04
+    public void IncrementOccupancy(GenderType studentGender)
     {
         if (Status == RoomStatus.Maintenance || CurrentOccupancy >= MaxCapacity)
             throw new RoomCapacityExceededException(RoomNumber, MaxCapacity);
 
+        if (GenderType != studentGender)
+            throw new RoomGenderMismatchException();
+
         CurrentOccupancy++;
+
         if (CurrentOccupancy == MaxCapacity)
             Status = RoomStatus.Full;
     }
