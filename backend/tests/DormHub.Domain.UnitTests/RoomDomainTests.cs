@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using DormHub.Domain.Common;
+﻿using DormHub.Domain.Common;
 using DormHub.Domain.Entities;
 using DormHub.Domain.Enums;
 using FluentAssertions;
@@ -12,13 +8,16 @@ namespace DormHub.Domain.UnitTests;
 
 public class RoomDomainTests
 {
+    private static Room CreateRoom(int capacity, GenderType gender = GenderType.Male) =>
+        Room.Create(Guid.NewGuid(), "A-101", capacity, gender, 1_000_000m);
+
     [Fact]
     public void IncrementOccupancy_WhenRoomIsFull_ThrowsRoomCapacityExceededException()
     {
-        var room = Room.Create(Guid.NewGuid(), "A-101", 1, GenderType.Male, 1_000_000m);
-        room.IncrementOccupancy();
+        var room = CreateRoom(1);
+        room.IncrementOccupancy(GenderType.Male);
 
-        var act = () => room.IncrementOccupancy();
+        var act = () => room.IncrementOccupancy(GenderType.Male);
 
         act.Should().Throw<RoomCapacityExceededException>()
            .Which.ErrorCode.Should().Be("ROOM_CAPACITY_EXCEEDED");
@@ -27,39 +26,41 @@ public class RoomDomainTests
     [Fact]
     public void IncrementOccupancy_WhenLastSlotTaken_SetsStatusToFull()
     {
-        var room = Room.Create(Guid.NewGuid(), "A-102", 2, GenderType.Male, 1_000_000m);
+        var room = CreateRoom(2);
 
-        room.IncrementOccupancy();
-        room.IncrementOccupancy();
+        room.IncrementOccupancy(GenderType.Male);
+        room.IncrementOccupancy(GenderType.Male);
 
         room.Status.Should().Be(RoomStatus.Full);
     }
 
     [Fact]
-    public void CanAccept_WhenGenderDiffers_ReturnsFalse()
+    public void IncrementOccupancy_WhenRoomInMaintenance_ThrowsRoomCapacityExceededException()
     {
-        var room = Room.Create(Guid.NewGuid(), "B-201", 4, GenderType.Female, 1_000_000m);
+        var room = CreateRoom(4);
+        room.SetStatus(RoomStatus.Maintenance);
 
-        room.CanAccept(GenderType.Male).Should().BeFalse();
+        var act = () => room.IncrementOccupancy(GenderType.Male);
+
+        act.Should().Throw<RoomCapacityExceededException>();
     }
 
     [Fact]
-    public void IncrementOccupancy_WhenRoomInMaintenance_ThrowsRoomCapacityExceededException()
+    public void IncrementOccupancy_WhenGenderDiffers_ThrowsRoomGenderMismatchException()
     {
-        var room = Room.Create(Guid.NewGuid(), "C-301", 4, GenderType.Male, 1_000_000m);
-        room.SetStatus(RoomStatus.Maintenance);
+        var room = CreateRoom(4, GenderType.Female);
 
-        var act = () => room.IncrementOccupancy();
+        var act = () => room.IncrementOccupancy(GenderType.Male);
 
-        act.Should().Throw<RoomCapacityExceededException>();
-
+        act.Should().Throw<RoomGenderMismatchException>();
+        room.CurrentOccupancy.Should().Be(0);
     }
 
     [Fact]
     public void DecrementOccupancy_WhenRoomWasFull_SetsStatusToAvailable()
     {
-        var room = Room.Create(Guid.NewGuid(), "D-401", 1, GenderType.Male, 1_000_000m);
-        room.IncrementOccupancy();
+        var room = CreateRoom(1);
+        room.IncrementOccupancy(GenderType.Male);
 
         room.DecrementOccupancy();
 
@@ -70,7 +71,7 @@ public class RoomDomainTests
     [Fact]
     public void DecrementOccupancy_WhenOccupancyIsZero_ThrowsInvalidOperationException()
     {
-        var room = Room.Create(Guid.NewGuid(), "D-402", 2, GenderType.Male, 1_000_000m);
+        var room = CreateRoom(2);
 
         var act = () => room.DecrementOccupancy();
 
@@ -78,9 +79,17 @@ public class RoomDomainTests
     }
 
     [Fact]
+    public void CanAccept_WhenGenderDiffers_ReturnsFalse()
+    {
+        var room = CreateRoom(4, GenderType.Female);
+
+        room.CanAccept(GenderType.Male).Should().BeFalse();
+    }
+
+    [Fact]
     public void CanAccept_WhenGenderMatchesAndRoomHasSpace_ReturnsTrue()
     {
-        var room = Room.Create(Guid.NewGuid(), "D-403", 2, GenderType.Female, 1_000_000m);
+        var room = CreateRoom(2, GenderType.Female);
 
         room.CanAccept(GenderType.Female).Should().BeTrue();
     }

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using DormHub.Domain.Common;
+﻿using DormHub.Domain.Common;
 using DormHub.Domain.Enums;
 using DormHub.Domain.Events;
 
@@ -29,7 +25,7 @@ public class Contract : BaseEntity
         var contract = new Contract
         {
             Id = Guid.NewGuid(),
-            ContractCode = $"HD-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            ContractCode = $"HD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
             StudentId = studentId,
             RoomId = roomId,
             StartDate = startDate,
@@ -60,13 +56,17 @@ public class Contract : BaseEntity
             throw new InvalidOperationException("Only active contracts can be transferred.");
 
         RoomId = targetRoomId;
-        AddDomainEvent(new ContractRoomTransferredEvent(Id, targetRoomId));
+        AddDomainEvent(new ContractRoomTransferredEvent(Id, targetRoomId, EndDate));
     }
 
-    public void Terminate()
+    // BR-06
+    public void Terminate(bool hasUnpaidBills, bool adminForce = false, string? reason = null)
     {
         if (Status != ContractStatus.Active)
             throw new InvalidOperationException("Contract is not active.");
+
+        if (hasUnpaidBills && (!adminForce || string.IsNullOrWhiteSpace(reason)))
+            throw new UnpaidBillsExistException();
 
         Status = ContractStatus.Terminated;
         AddDomainEvent(new ContractTerminatedEvent(Id));
