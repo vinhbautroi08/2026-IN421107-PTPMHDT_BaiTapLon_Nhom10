@@ -52,5 +52,36 @@ public class RoomDomainTests
         var act = () => room.IncrementOccupancy();
 
         act.Should().Throw<RoomCapacityExceededException>();
+
+    }
+
+    [Fact]
+    public void DecrementOccupancy_WhenRoomWasFull_SetsStatusToAvailable()
+    {
+        var room = Room.Create(Guid.NewGuid(), "D-401", 1, GenderType.Male, 1_000_000m);
+        room.IncrementOccupancy();
+
+        room.DecrementOccupancy();
+
+        room.Status.Should().Be(RoomStatus.Available);
+        room.CurrentOccupancy.Should().Be(0);
+    }
+
+    [Fact]
+    public void DecrementOccupancy_WhenOccupancyIsZero_ThrowsInvalidOperationException()
+    {
+        var room = Room.Create(Guid.NewGuid(), "D-402", 2, GenderType.Male, 1_000_000m);
+
+        var act = () => room.DecrementOccupancy();
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void CanAccept_WhenGenderMatchesAndRoomHasSpace_ReturnsTrue()
+    {
+        var room = Room.Create(Guid.NewGuid(), "D-403", 2, GenderType.Female, 1_000_000m);
+
+        room.CanAccept(GenderType.Female).Should().BeTrue();
     }
 }
