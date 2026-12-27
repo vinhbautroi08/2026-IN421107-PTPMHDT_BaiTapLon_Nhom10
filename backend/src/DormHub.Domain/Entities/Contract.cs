@@ -4,6 +4,7 @@ using System.Text;
 
 using DormHub.Domain.Common;
 using DormHub.Domain.Enums;
+using DormHub.Domain.Events;
 
 namespace DormHub.Domain.Entities;
 
@@ -25,7 +26,7 @@ public class Contract : BaseEntity
         if (endDate <= startDate)
             throw new InvalidContractPeriodException();
 
-        return new Contract
+        var contract = new Contract
         {
             Id = Guid.NewGuid(),
             ContractCode = $"HD-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -36,6 +37,9 @@ public class Contract : BaseEntity
             DepositAmount = depositAmount,
             Status = ContractStatus.Active
         };
+
+        contract.AddDomainEvent(new ContractCreatedEvent(contract.Id, studentId, roomId, endDate));
+        return contract;
     }
 
     public void Renew(DateOnly newEndDate)
@@ -47,6 +51,7 @@ public class Contract : BaseEntity
             throw new InvalidContractPeriodException();
 
         EndDate = newEndDate;
+        AddDomainEvent(new ContractRenewedEvent(Id, newEndDate));
     }
 
     public void MoveToRoom(Guid targetRoomId)
@@ -55,6 +60,7 @@ public class Contract : BaseEntity
             throw new InvalidOperationException("Only active contracts can be transferred.");
 
         RoomId = targetRoomId;
+        AddDomainEvent(new ContractRoomTransferredEvent(Id, targetRoomId));
     }
 
     public void Terminate()
@@ -63,5 +69,6 @@ public class Contract : BaseEntity
             throw new InvalidOperationException("Contract is not active.");
 
         Status = ContractStatus.Terminated;
+        AddDomainEvent(new ContractTerminatedEvent(Id));
     }
 }
