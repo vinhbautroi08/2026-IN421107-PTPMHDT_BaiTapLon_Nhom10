@@ -16,5 +16,8 @@ public sealed class ContractRepository(DormHubDbContext db) : IContractRepositor
     public Task<bool> HasActiveContractAsync(Guid studentId, CancellationToken ct) =>
         db.Contracts.AnyAsync(x => x.StudentId == studentId && x.Status == ContractStatus.Active, ct);
 
+    public Task<Contract?> GetContractAsync(Guid contractId, CancellationToken ct) =>
+        db.Contracts.FirstOrDefaultAsync(x => x.Id == contractId, ct);
+
     public void Add(Contract contract) => db.Contracts.Add(contract);
 }
